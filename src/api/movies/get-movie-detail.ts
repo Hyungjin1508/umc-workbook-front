@@ -5,9 +5,7 @@ type GetMovieDetailResponse = TmdbMovieDetail;
 
 function getMovieDetail(movieId: number) {
   return tmdbClient
-    .get(`movie/${movieId}`, {
-      searchParams: { language: "ko-KR" },
-    })
+    .get(`movie/${movieId}`)
     .json<GetMovieDetailResponse>();
 }
 

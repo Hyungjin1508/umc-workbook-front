@@ -11,12 +11,7 @@ type SearchMoviesResponse = TmdbMovieListResponse;
 function searchMovies({ query, page = 1 }: SearchMoviesRequest) {
   return tmdbClient
     .get("search/movie", {
-      searchParams: {
-        query,
-        language: "ko-KR",
-        include_adult: false,
-        page,
-      },
+      searchParams: { query, page },
     })
     .json<SearchMoviesResponse>();
 }
