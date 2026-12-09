@@ -12,15 +12,17 @@ pnpm dev
 
 주소는 **http://localhost:5173**이에요. 기존 Vite 앱과 같은 포트를 사용하므로 같은 브라우저의 localStorage와 백엔드의 기존 개발용 CORS 주소를 계속 사용할 수 있어요. 실행 중인 이전 Vite 프로세스가 있으면 해당 터미널에서 Ctrl+C로 종료한 뒤 실행해요.
 
-`.env.example`을 참고해 프로젝트 루트의 `.env.local`에 아래 값을 설정해요. 기존 `.env.local`의 값은 유지하면서 `VITE_` 이름을 `NEXT_PUBLIC_`로 변경했어요.
+`.env.example`을 참고해 프로젝트 루트의 `.env.local`에 아래 값을 설정해요.
 
 ```dotenv
-NEXT_PUBLIC_TMDB_API_BASE_URL=https://api.themoviedb.org/3
-NEXT_PUBLIC_TMDB_ACCESS_TOKEN=발급받은_API_READ_ACCESS_TOKEN
+TMDB_API_BASE_URL=https://api.themoviedb.org/3
+TMDB_ACCESS_TOKEN=발급받은_API_READ_ACCESS_TOKEN
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/
 ```
 
-클라이언트 요청을 유지하므로 위 환경 변수는 브라우저 코드에 포함돼요. `.env.local`은 Git에서 제외해요. 회원·즐겨찾기·평점 요청을 확인할 때는 기존 백엔드 서버도 실행해야 해요.
+영화 목록·검색·상세는 브라우저에서 `/api/tmdb/`로 요청해요. Next.js 서버가 `TMDB_ACCESS_TOKEN`을 사용해 TMDB에 연결해요. `.env.local`은 Git에서 제외해요.
+
+Vercel에서는 `TMDB_API_BASE_URL`과 `TMDB_ACCESS_TOKEN`을 프로젝트 환경 변수에 등록해요. 회원·즐겨찾기·평점을 배포 환경에서 사용하려면 `NEXT_PUBLIC_API_BASE_URL`에 배포된 Spring API의 HTTPS 주소를 설정해요.
 
 ## 페이지 구조
 
@@ -44,7 +46,7 @@ Next.js는 `src/pages`를 Pages Router 경로로도 해석하므로 기존 화�
 | `next.config.ts` | 예제 앱의 Cache Components·Partial Prefetching 설정을 사용해요. Tailwind의 Vite 플러그인은 `@tailwindcss/turbopack` CSS 로더로 교체했어요. 프로젝트 루트를 명시해 상위 폴더의 잠금 파일과 혼동하지 않게 했어요. |
 | `tsconfig.json` | Vite 타입과 프로젝트 참조를 제거하고 Next 플러그인·생성 타입 경로를 추가했어요. `@/* → src/*` 별칭은 유지해요. |
 | `eslint.config.js` | Vite Fast Refresh 규칙을 Next.js의 Core Web Vitals·TypeScript 규칙으로 교체했어요. ESLint는 예제 앱과 같은 9.39.5 계열로 맞췄어요. 기존 이미지·아이콘의 `img` 표현을 유지하도록 이미지 교체 권고 규칙만 껐어요. |
-| `src/config/env.ts`, `.env.local`, `.env.example` | `import.meta.env.VITE_*`를 `process.env.NEXT_PUBLIC_*`로 변경했어요. `process.env`는 각 변수명을 명시해 Next.js가 브라우저 빌드에 반영하게 했어요. |
+| `src/config/env.ts`, `src/server/tmdb.ts`, `.env.example` | Spring API 주소는 `NEXT_PUBLIC_API_BASE_URL`로 받고, TMDB 주소와 토큰은 Next.js 서버에서 `TMDB_API_BASE_URL`과 `TMDB_ACCESS_TOKEN`으로 읽어요. |
 | `src/app/layout.tsx` | `index.html`, `main.tsx`, TanStack 루트 경로가 하던 역할을 공통 레이아웃·메타데이터로 옮겼어요. |
 | `src/app/providers.tsx`, `src/utils/query-client.ts` | Query Provider를 Client Component로 분리했어요. 서버에서는 요청별 캐시를 만들고 브라우저에서는 페이지 이동 중 같은 캐시를 재사용해요. 기존 기본 staleTime 60초·상세 30초도 유지해요. |
 | `src/screens/**`, `src/components/**`, `src/hooks/use-login-mutation.ts` | `Link to`는 `next/link`의 `href`, `useNavigate`는 `useRouter`, `useSearch`는 `useSearchParams`, `useParams`는 `next/navigation`으로 교체했어요. 메뉴 활성 표시는 `usePathname`으로 처리해요. |
